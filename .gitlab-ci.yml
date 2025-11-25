@@ -1,0 +1,29 @@
+stages:
+    - build
+    - test
+    - push_to_dockerhub
+    - deploy
+build_job:
+    stage: build
+    script: 
+        - docker -t node-app:latest .
+
+test_job:
+    stage: test
+    script: 
+        - echo "Testing"  
+
+
+push_job:
+    stage: push_to_dockerhub
+    script: 
+        - docker -t node-app:latest .
+        - docker login -u $DOCKERHUB_USER -p $DOCKERHUB_PASS
+        - docker image tag node-app:latest $DOCKERHUB_USER/node-app:latest
+        - docker push $DOCKERHUB_USER/node-app:latest
+
+deploy_job:
+    stage: deploy
+    script: 
+        - docker compose up -d
+
